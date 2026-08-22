@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -62,10 +63,37 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth ->
                         auth
-                                .requestMatchers(
-                                        "/api/auth/**",
-                                        "/api/restaurants/**",
 
+                                // Public authentication
+                                .requestMatchers(
+                                        "/api/auth/**"
+                                )
+                                .permitAll()
+
+                                // Public restaurant browsing
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/restaurants",
+                                        "/api/restaurants/*"
+                                )
+                                .permitAll()
+
+                                // Restaurant owner APIs
+                                .requestMatchers(
+                                        "/api/restaurants",
+                                        "/api/restaurants/dashboard",
+                                        "/api/restaurants/me"
+                                )
+                                .hasAuthority("RESTAURANT_OWNER")
+
+                                // Delivery Boy APIs
+                                .requestMatchers(
+                                        "/api/delivery/**"
+                                )
+                                .hasAuthority("DELIVERY_BOY")
+
+                                // Swagger
+                                .requestMatchers(
                                         "/swagger-ui/**",
                                         "/swagger-ui.html",
                                         "/v3/api-docs/**",
@@ -73,11 +101,6 @@ public class SecurityConfig {
                                         "/webjars/**"
                                 )
                                 .permitAll()
-
-                                .requestMatchers(
-                                        "/api/delivery/**"
-                                )
-                                .hasAuthority("DELIVERY_BOY")
 
                                 .anyRequest()
                                 .authenticated()
