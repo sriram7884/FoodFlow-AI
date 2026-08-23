@@ -28,18 +28,38 @@ public class DeliveryService {
         return foodOrderRepository.findAll()
                 .stream()
                 .filter(order -> order.getStatus() == OrderStatus.READY)
-                .filter(order -> !deliveryAssignmentRepository.existsByOrderId(order.getId()))
+                .filter(order ->
+                        !deliveryAssignmentRepository
+                                .existsByOrderId(order.getId())
+                )
                 .map(order ->
                         DeliveryOrderResponse.builder()
                                 .orderId(order.getId())
-                                .restaurantName(order.getRestaurant().getName())
-                                .restaurantAddress(order.getRestaurant().getAddress())
-                                .customerName(order.getCustomer().getName())
-                                .customerEmail(order.getCustomer().getEmail())
-                                .totalAmount(order.getTotalAmount())
-                                .orderStatus(order.getStatus())
+                                .restaurantName(
+                                        order.getRestaurant().getName()
+                                )
+                                .restaurantAddress(
+                                        order.getRestaurant().getAddress()
+                                )
+                                .deliveryAddress(
+                                        order.getDeliveryAddress()
+                                )
+                                .customerName(
+                                        order.getCustomer().getName()
+                                )
+                                .customerEmail(
+                                        order.getCustomer().getEmail()
+                                )
+                                .totalAmount(
+                                        order.getTotalAmount()
+                                )
+                                .orderStatus(
+                                        order.getStatus()
+                                )
                                 .deliveryStatus(null)
-                                .orderTime(order.getOrderTime())
+                                .orderTime(
+                                        order.getOrderTime()
+                                )
                                 .build()
                 )
                 .toList();
@@ -51,7 +71,9 @@ public class DeliveryService {
         User deliveryBoy = getDeliveryBoy(authentication);
 
         return deliveryAssignmentRepository
-                .findByDeliveryBoyIdOrderByAssignedAtDesc(deliveryBoy.getId())
+                .findByDeliveryBoyIdOrderByAssignedAtDesc(
+                        deliveryBoy.getId()
+                )
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
@@ -69,23 +91,30 @@ public class DeliveryService {
                         new RuntimeException("Order not found"));
 
         if (order.getStatus() != OrderStatus.READY) {
+
             throw new RuntimeException(
                     "Only ready orders can be accepted for delivery"
             );
+
         }
 
         if (deliveryAssignmentRepository.existsByOrderId(orderId)) {
+
             throw new RuntimeException(
                     "This order has already been assigned"
             );
+
         }
 
-        DeliveryAssignment assignment = DeliveryAssignment.builder()
-                .order(order)
-                .deliveryBoy(deliveryBoy)
-                .status(DeliveryAssignmentStatus.ACCEPTED)
-                .assignedAt(LocalDateTime.now())
-                .build();
+        DeliveryAssignment assignment =
+                DeliveryAssignment.builder()
+                        .order(order)
+                        .deliveryBoy(deliveryBoy)
+                        .status(
+                                DeliveryAssignmentStatus.ACCEPTED
+                        )
+                        .assignedAt(LocalDateTime.now())
+                        .build();
 
         deliveryAssignmentRepository.save(assignment);
 
@@ -134,8 +163,13 @@ public class DeliveryService {
             );
         }
 
-        assignment.setStatus(DeliveryAssignmentStatus.PICKED_UP);
-        assignment.setPickedUpAt(LocalDateTime.now());
+        assignment.setStatus(
+                DeliveryAssignmentStatus.PICKED_UP
+        );
+
+        assignment.setPickedUpAt(
+                LocalDateTime.now()
+        );
 
         deliveryAssignmentRepository.save(assignment);
 
@@ -180,8 +214,13 @@ public class DeliveryService {
             );
         }
 
-        assignment.setStatus(DeliveryAssignmentStatus.DELIVERED);
-        assignment.setDeliveredAt(LocalDateTime.now());
+        assignment.setStatus(
+                DeliveryAssignmentStatus.DELIVERED
+        );
+
+        assignment.setDeliveredAt(
+                LocalDateTime.now()
+        );
 
         deliveryAssignmentRepository.save(assignment);
 
@@ -231,17 +270,43 @@ public class DeliveryService {
 
         return DeliveryOrderResponse.builder()
                 .orderId(order.getId())
-                .restaurantName(order.getRestaurant().getName())
-                .restaurantAddress(order.getRestaurant().getAddress())
-                .customerName(order.getCustomer().getName())
-                .customerEmail(order.getCustomer().getEmail())
-                .totalAmount(order.getTotalAmount())
-                .orderStatus(order.getStatus())
-                .deliveryStatus(assignment.getStatus())
-                .orderTime(order.getOrderTime())
-                .assignedAt(assignment.getAssignedAt())
-                .pickedUpAt(assignment.getPickedUpAt())
-                .deliveredAt(assignment.getDeliveredAt())
+                .restaurantName(
+                        order.getRestaurant().getName()
+                )
+                .restaurantAddress(
+                        order.getRestaurant().getAddress()
+                )
+                .deliveryAddress(
+                        order.getDeliveryAddress()
+                )
+                .customerName(
+                        order.getCustomer().getName()
+                )
+                .customerEmail(
+                        order.getCustomer().getEmail()
+                )
+                .totalAmount(
+                        order.getTotalAmount()
+                )
+                .orderStatus(
+                        order.getStatus()
+                )
+                .deliveryStatus(
+                        assignment.getStatus()
+                )
+                .orderTime(
+                        order.getOrderTime()
+                )
+                .assignedAt(
+                        assignment.getAssignedAt()
+                )
+                .pickedUpAt(
+                        assignment.getPickedUpAt()
+                )
+                .deliveredAt(
+                        assignment.getDeliveredAt()
+                )
                 .build();
     }
+
 }

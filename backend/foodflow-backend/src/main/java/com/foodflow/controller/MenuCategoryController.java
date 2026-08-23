@@ -5,6 +5,7 @@ import com.foodflow.dto.request.restaurant.UpdateCategoryRequest;
 import com.foodflow.dto.response.restaurant.CategoryResponse;
 import com.foodflow.service.MenuCategoryService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,11 +20,13 @@ public class MenuCategoryController {
     @PostMapping("/{restaurantId}/categories")
     public String createCategory(
             @PathVariable Long restaurantId,
-            @RequestBody CreateCategoryRequest request) {
+            @RequestBody CreateCategoryRequest request,
+            Authentication authentication) {
 
         return menuCategoryService.createCategory(
                 restaurantId,
-                request
+                request,
+                authentication
         );
     }
 
@@ -37,19 +40,25 @@ public class MenuCategoryController {
     @PutMapping("/categories/{categoryId}")
     public String updateCategory(
             @PathVariable Long categoryId,
-            @RequestBody UpdateCategoryRequest request) {
+            @RequestBody UpdateCategoryRequest request,
+            Authentication authentication) {
 
         return menuCategoryService.updateCategory(
                 categoryId,
-                request
+                request,
+                authentication
         );
     }
 
     @DeleteMapping("/categories/{categoryId}")
     public String deleteCategory(
-            @PathVariable Long categoryId) {
+            @PathVariable Long categoryId,
+            Authentication authentication) {
 
-        return menuCategoryService.deleteCategory(categoryId);
+        return menuCategoryService.deleteCategory(
+                categoryId,
+                authentication
+        );
     }
 
 }

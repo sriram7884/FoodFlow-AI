@@ -70,29 +70,7 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
-                                // Public restaurant browsing
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/restaurants",
-                                        "/api/restaurants/*"
-                                )
-                                .permitAll()
-
-                                // Restaurant owner APIs
-                                .requestMatchers(
-                                        "/api/restaurants",
-                                        "/api/restaurants/dashboard",
-                                        "/api/restaurants/me"
-                                )
-                                .hasAuthority("RESTAURANT_OWNER")
-
-                                // Delivery Boy APIs
-                                .requestMatchers(
-                                        "/api/delivery/**"
-                                )
-                                .hasAuthority("DELIVERY_BOY")
-
-                                // Swagger
+                                // Public Swagger/OpenAPI
                                 .requestMatchers(
                                         "/swagger-ui/**",
                                         "/swagger-ui.html",
@@ -102,6 +80,107 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
+                                // Public health check
+                                .requestMatchers(
+                                        "/health"
+                                )
+                                .permitAll()
+
+                                // Admin APIs
+                                .requestMatchers(
+                                        "/api/admin/**"
+                                )
+                                .hasAuthority("ADMIN")
+
+                                // Delivery Boy APIs
+                                .requestMatchers(
+                                        "/api/delivery/**"
+                                )
+                                .hasAuthority("DELIVERY_BOY")
+
+                                // Restaurant owner APIs
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/restaurants"
+                                )
+                                .hasAuthority("RESTAURANT_OWNER")
+
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/restaurants/dashboard",
+                                        "/api/restaurants/me"
+                                )
+                                .hasAuthority("RESTAURANT_OWNER")
+
+                                .requestMatchers(
+                                        HttpMethod.PUT,
+                                        "/api/restaurants/me"
+                                )
+                                .hasAuthority("RESTAURANT_OWNER")
+
+                                // Restaurant owner category management
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/restaurants/*/categories"
+                                )
+                                .hasAuthority("RESTAURANT_OWNER")
+
+                                .requestMatchers(
+                                        HttpMethod.PUT,
+                                        "/api/restaurants/categories/*"
+                                )
+                                .hasAuthority("RESTAURANT_OWNER")
+
+                                .requestMatchers(
+                                        HttpMethod.DELETE,
+                                        "/api/restaurants/categories/*"
+                                )
+                                .hasAuthority("RESTAURANT_OWNER")
+
+                                // Restaurant owner menu item management
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/categories/*/items"
+                                )
+                                .hasAuthority("RESTAURANT_OWNER")
+
+                                .requestMatchers(
+                                        HttpMethod.PUT,
+                                        "/api/categories/items/*"
+                                )
+                                .hasAuthority("RESTAURANT_OWNER")
+
+                                .requestMatchers(
+                                        HttpMethod.DELETE,
+                                        "/api/categories/items/*"
+                                )
+                                .hasAuthority("RESTAURANT_OWNER")
+
+                                .requestMatchers(
+                                        HttpMethod.PATCH,
+                                        "/api/categories/items/*/availability"
+                                )
+                                .hasAuthority("RESTAURANT_OWNER")
+
+                                // Public restaurant browsing
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/restaurants",
+                                        "/api/restaurants/*"
+                                )
+                                .permitAll()
+
+                                // Public menu browsing
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/restaurants/*/menu",
+                                        "/api/restaurants/*/menu/**",
+                                        "/api/restaurants/*/categories",
+                                        "/api/categories/*/items"
+                                )
+                                .permitAll()
+
+                                // Everything else requires authentication
                                 .anyRequest()
                                 .authenticated()
                 )

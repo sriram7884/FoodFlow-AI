@@ -25,45 +25,55 @@ public class MenuQueryController {
     private final MenuQueryService menuQueryService;
 
     @GetMapping("/{restaurantId}/menu")
-    public RestaurantMenuResponse getMenu(@PathVariable Long restaurantId){
+    public RestaurantMenuResponse getMenu(
+            @PathVariable Long restaurantId) {
+
         return menuQueryService.getRestaurantMenu(restaurantId);
     }
 
-    @GetMapping("/restaurants/{restaurantId}/menu/search")
+    @GetMapping("/{restaurantId}/menu/search")
     public ApiResponse<List<MenuItemResponse>> searchMenuItems(
             @PathVariable Long restaurantId,
             @RequestParam String keyword) {
 
-       return new ApiResponse<>(
+        return new ApiResponse<>(
                 true,
                 "Menu items fetched successfully",
-                menuQueryService.searchMenuItems(restaurantId, keyword)
+                menuQueryService.searchMenuItems(
+                        restaurantId,
+                        keyword
+                )
         );
     }
 
-    @GetMapping("/restaurants/{restaurantId}/menu/page")
+    @GetMapping("/{restaurantId}/menu/page")
     public ApiResponse<Page<MenuItemResponse>> getRestaurantMenuPage(
             @PathVariable Long restaurantId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable =
+                PageRequest.of(page, size);
 
         return new ApiResponse<>(
                 true,
                 "Restaurant menu fetched successfully",
-                menuQueryService.getRestaurantMenu(restaurantId, pageable)
+                menuQueryService.getRestaurantMenu(
+                        restaurantId,
+                        pageable
+                )
         );
     }
 
-    @GetMapping("/restaurants/{restaurantId}/menu/sort")
+    @GetMapping("/{restaurantId}/menu/sort")
     public ApiResponse<Page<MenuItemResponse>> sortMenu(
             @PathVariable Long restaurantId,
             @RequestParam String sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable =
+                PageRequest.of(page, size);
 
         return new ApiResponse<>(
                 true,

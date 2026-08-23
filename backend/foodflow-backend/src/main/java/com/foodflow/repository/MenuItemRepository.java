@@ -37,4 +37,6 @@ public interface MenuItemRepository extends JpaRepository<MenuItem,Long> {
     long countByCategoryRestaurantIdAndAvailableTrue(Long restaurantId);
 
     long countByCategoryRestaurantIdAndAvailableFalse(Long restaurantId);
+
+    List<MenuItem> findByCategoryIdAndAvailableTrue(Long categoryId);
 }

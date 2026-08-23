@@ -33,6 +33,12 @@ public class CartService {
             AddToCartRequest request,
             Authentication authentication) {
 
+        if (request.getQuantity() <= 0) {
+            throw new IllegalArgumentException(
+                    "Quantity must be greater than zero"
+            );
+        }
+
         String email = authentication.getName();
 
         User user = userRepository.findByEmail(email)
@@ -42,7 +48,23 @@ public class CartService {
         MenuItem menuItem = menuItemRepository
                 .findById(request.getMenuItemId())
                 .orElseThrow(() ->
-                        new MenuItemNotFoundException("Menu Item not found"));
+                        new MenuItemNotFoundException(
+                                "Menu Item not found"
+                        ));
+
+        if (!menuItem.isAvailable()) {
+            throw new IllegalStateException(
+                    "This menu item is currently unavailable"
+            );
+        }
+
+        if (menuItem.getCategory() == null ||
+                menuItem.getCategory().getRestaurant() == null) {
+
+            throw new MenuItemNotFoundException(
+                    "Menu item restaurant information not found"
+            );
+        }
 
         Cart cart = cartRepository.findByUserId(user.getId())
                 .orElseGet(() -> {
@@ -50,9 +72,7 @@ public class CartService {
                     Cart newCart = Cart.builder()
                             .user(user)
                             .restaurant(
-                                    menuItem
-                                            .getCategory()
-                                            .getRestaurant()
+                                    menuItem.getCategory().getRestaurant()
                             )
                             .build();
 
@@ -64,9 +84,7 @@ public class CartService {
                 cart.getCartItems().isEmpty()) {
 
             cart.setRestaurant(
-                    menuItem
-                            .getCategory()
-                            .getRestaurant()
+                    menuItem.getCategory().getRestaurant()
             );
 
             cartRepository.save(cart);
@@ -75,8 +93,7 @@ public class CartService {
                 !cart.getRestaurant()
                         .getId()
                         .equals(
-                                menuItem
-                                        .getCategory()
+                                menuItem.getCategory()
                                         .getRestaurant()
                                         .getId()
                         )
@@ -143,8 +160,7 @@ public class CartService {
                         .map(cartItem -> {
 
                             BigDecimal subtotal =
-                                    cartItem
-                                            .getMenuItem()
+                                    cartItem.getMenuItem()
                                             .getPrice()
                                             .multiply(
                                                     BigDecimal.valueOf(
@@ -154,19 +170,13 @@ public class CartService {
 
                             return CartItemResponse.builder()
                                     .menuItemId(
-                                            cartItem
-                                                    .getMenuItem()
-                                                    .getId()
+                                            cartItem.getMenuItem().getId()
                                     )
                                     .name(
-                                            cartItem
-                                                    .getMenuItem()
-                                                    .getName()
+                                            cartItem.getMenuItem().getName()
                                     )
                                     .price(
-                                            cartItem
-                                                    .getMenuItem()
-                                                    .getPrice()
+                                            cartItem.getMenuItem().getPrice()
                                     )
                                     .quantity(
                                             cartItem.getQuantity()
@@ -205,6 +215,12 @@ public class CartService {
             UpdateCartItemRequest request,
             Authentication authentication) {
 
+        if (request.getQuantity() <= 0) {
+            throw new IllegalArgumentException(
+                    "Quantity must be greater than zero"
+            );
+        }
+
         String email = authentication.getName();
 
         User user = userRepository.findByEmail(email)
@@ -228,6 +244,12 @@ public class CartService {
                     "You are not authorized to update this cart item"
             );
 
+        }
+
+        if (!cartItem.getMenuItem().isAvailable()) {
+            throw new IllegalStateException(
+                    "This menu item is currently unavailable"
+            );
         }
 
         cartItem.setQuantity(request.getQuantity());

@@ -3,7 +3,6 @@ package com.foodflow.dto.response.order;
 import com.foodflow.entity.OrderStatus;
 import lombok.Builder;
 import lombok.Data;
-import org.hibernate.query.Order;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -19,6 +18,8 @@ public class OrderResponse {
     private OrderStatus status;
 
     private BigDecimal totalAmount;
+
+    private String deliveryAddress;
 
     private List<OrderItemResponse> items;
 

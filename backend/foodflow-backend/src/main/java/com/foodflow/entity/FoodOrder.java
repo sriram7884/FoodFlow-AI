@@ -28,6 +28,9 @@ public class FoodOrder {
 
     private BigDecimal totalAmount;
 
+    @Column(length = 500)
+    private String deliveryAddress;
+
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User customer;
@@ -36,9 +39,12 @@ public class FoodOrder {
     @JoinColumn(name = "restaurant_id")
     private Restaurant restaurant;
 
-    @OneToMany(mappedBy = "foodOrder" , cascade = CascadeType.ALL , orphanRemoval = true)
+    @OneToMany(
+            mappedBy = "foodOrder",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
     @Builder.Default
     private List<OrderItem> orderItems = new ArrayList<>();
-
 
 }

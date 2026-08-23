@@ -10,7 +10,6 @@ import com.foodflow.exception.CartNotFoundException;
 import com.foodflow.exception.UserNotFoundException;
 import com.foodflow.repository.CartRepository;
 import com.foodflow.repository.FoodOrderRepository;
-import com.foodflow.repository.OrderItemRepository;
 import com.foodflow.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -29,7 +28,6 @@ public class FoodOrderService {
     private final UserRepository userRepository;
     private final CartRepository cartRepository;
     private final FoodOrderRepository foodOrderRepository;
-    private final OrderItemRepository orderItemRepository;
     private final NotificationService notificationService;
 
     @Transactional
@@ -53,24 +51,45 @@ public class FoodOrderService {
                 .orderTime(LocalDateTime.now())
                 .status(OrderStatus.PENDING)
                 .totalAmount(BigDecimal.ZERO)
+                .deliveryAddress(request.getDeliveryAddress())
                 .build();
 
         BigDecimal totalAmount = BigDecimal.ZERO;
 
         List<OrderItem> orderItems = new ArrayList<>();
 
-        for(CartItem cartItem : cart.getCartItems()){
-            BigDecimal subtotal = cartItem.getMenuItem()
-                    .getPrice()
-                    .multiply(BigDecimal.valueOf(cartItem.getQuantity()));
+        for (CartItem cartItem : cart.getCartItems()) {
+
+            MenuItem menuItem = cartItem.getMenuItem();
+
+            if (!menuItem.isAvailable()) {
+                throw new IllegalStateException(
+                        "Menu item '" + menuItem.getName()
+                                + "' is currently unavailable"
+                );
+            }
+
+            if (cartItem.getQuantity() <= 0) {
+                throw new IllegalStateException(
+                        "Invalid quantity for menu item '"
+                                + menuItem.getName() + "'"
+                );
+            }
+
+            BigDecimal subtotal = menuItem.getPrice()
+                    .multiply(
+                            BigDecimal.valueOf(
+                                    cartItem.getQuantity()
+                            )
+                    );
 
             totalAmount = totalAmount.add(subtotal);
 
             OrderItem orderItem = OrderItem.builder()
                     .foodOrder(foodOrder)
-                    .menuItem(cartItem.getMenuItem())
+                    .menuItem(menuItem)
                     .quantity(cartItem.getQuantity())
-                    .price(cartItem.getMenuItem().getPrice())
+                    .price(menuItem.getPrice())
                     .build();
 
             orderItems.add(orderItem);
@@ -109,6 +128,7 @@ public class FoodOrderService {
                 .restaurantName(savedOrder.getRestaurant().getName())
                 .status(savedOrder.getStatus())
                 .totalAmount(savedOrder.getTotalAmount())
+                .deliveryAddress(savedOrder.getDeliveryAddress())
                 .items(itemResponses)
                 .build();
 
@@ -150,6 +170,7 @@ public class FoodOrderService {
                             .restaurantName(order.getRestaurant().getName())
                             .status(order.getStatus())
                             .totalAmount(order.getTotalAmount())
+                            .deliveryAddress(order.getDeliveryAddress())
                             .items(items)
                             .build();
                 })
@@ -191,6 +212,7 @@ public class FoodOrderService {
                 .restaurantName(order.getRestaurant().getName())
                 .status(order.getStatus())
                 .totalAmount(order.getTotalAmount())
+                .deliveryAddress(order.getDeliveryAddress())
                 .items(items)
                 .build();
 
@@ -231,6 +253,7 @@ public class FoodOrderService {
                             .restaurantName(order.getRestaurant().getName())
                             .status(order.getStatus())
                             .totalAmount(order.getTotalAmount())
+                            .deliveryAddress(order.getDeliveryAddress())
                             .items(items)
                             .build();
                         }
@@ -297,6 +320,7 @@ public class FoodOrderService {
                 .restaurantName(updateOrder.getRestaurant().getName())
                 .status(updateOrder.getStatus())
                 .totalAmount(updateOrder.getTotalAmount())
+                .deliveryAddress(updateOrder.getDeliveryAddress())
                 .items(items)
                 .build();
 
@@ -381,6 +405,7 @@ public class FoodOrderService {
                 .restaurantName(updatedOrder.getRestaurant().getName())
                 .status(updatedOrder.getStatus())
                 .totalAmount(updatedOrder.getTotalAmount())
+                .deliveryAddress(updatedOrder.getDeliveryAddress())
                 .items(items)
                 .build();
 

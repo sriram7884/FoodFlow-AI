@@ -18,6 +18,8 @@ public class DeliveryOrderResponse {
 
     private String restaurantAddress;
 
+    private String deliveryAddress;
+
     private String customerName;
 
     private String customerEmail;

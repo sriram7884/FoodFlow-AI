@@ -3,10 +3,7 @@ package com.foodflow.service;
 import com.foodflow.dto.request.payment.PayRequest;
 import com.foodflow.dto.response.ApiResponse;
 import com.foodflow.dto.response.payment.PaymentResponse;
-import com.foodflow.entity.FoodOrder;
-import com.foodflow.entity.Payment;
-import com.foodflow.entity.PaymentStatus;
-import com.foodflow.entity.User;
+import com.foodflow.entity.*;
 import com.foodflow.exception.OrderNotFoundException;
 import com.foodflow.exception.PaymentNotFoundException;
 import com.foodflow.exception.UserNotFoundException;
@@ -43,6 +40,8 @@ public class PaymentService {
                     throw new RuntimeException("Payment already completed for this order");
                 });
 
+
+
         Payment payment = Payment.builder()
                 .foodOrder(order)
                 .amount(order.getTotalAmount())
@@ -59,6 +58,11 @@ public class PaymentService {
                 .status(savedPayment.getStatus())
                 .paymentTime(savedPayment.getPaymentTime())
                 .build();
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new RuntimeException(
+                    "Payment cannot be made for a cancelled order"
+            );
+        }
 
         return ApiResponse.<PaymentResponse>builder()
                 .success(true)

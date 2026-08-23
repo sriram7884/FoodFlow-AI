@@ -3,9 +3,8 @@ package com.foodflow.controller;
 import com.foodflow.dto.response.AdminDashboardResponse;
 import com.foodflow.dto.response.ApiResponse;
 import com.foodflow.dto.response.admin.AdminOrderResponse;
-import com.foodflow.entity.Restaurant;
-import com.foodflow.entity.RestaurantStatus;
-import com.foodflow.entity.User;
+import com.foodflow.dto.response.admin.AdminRestaurantResponse;
+import com.foodflow.dto.response.admin.AdminUserResponse;
 import com.foodflow.service.AdminService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +24,7 @@ public class AdminController {
     private final AdminService adminService;
 
     @GetMapping("/restaurants/pending")
-    public List<Restaurant> getPendingRestaurants() {
+    public List<AdminRestaurantResponse> getPendingRestaurants() {
 
         return adminService.getPendingRestaurants();
 
@@ -75,14 +74,14 @@ public class AdminController {
     }
 
     @GetMapping("/restaurants")
-    public List<Restaurant> getAllRestaurants() {
+    public List<AdminRestaurantResponse> getAllRestaurants() {
 
         return adminService.getAllRestaurants();
 
     }
 
     @GetMapping("/users")
-    public List<User> getAllUsers() {
+    public List<AdminUserResponse> getAllUsers() {
 
         return adminService.getAllUsers();
 

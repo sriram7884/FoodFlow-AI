@@ -2,6 +2,8 @@ package com.foodflow.service;
 
 import com.foodflow.dto.response.AdminDashboardResponse;
 import com.foodflow.dto.response.admin.AdminOrderResponse;
+import com.foodflow.dto.response.admin.AdminRestaurantResponse;
+import com.foodflow.dto.response.admin.AdminUserResponse;
 import com.foodflow.dto.response.order.OrderItemResponse;
 import com.foodflow.entity.FoodOrder;
 import com.foodflow.entity.OrderStatus;
@@ -23,15 +25,20 @@ import java.util.List;
 public class AdminService {
 
     private final UserRepository userRepository;
+
     private final RestaurantRepository restaurantRepository;
+
     private final FoodOrderRepository foodOrderRepository;
+
     private final NotificationService notificationService;
 
-    public List<Restaurant> getPendingRestaurants() {
+    public List<AdminRestaurantResponse> getPendingRestaurants() {
 
-        return restaurantRepository.findByStatus(
-                RestaurantStatus.PENDING
-        );
+        return restaurantRepository
+                .findByStatus(RestaurantStatus.PENDING)
+                .stream()
+                .map(this::mapToAdminRestaurantResponse)
+                .toList();
 
     }
 
@@ -180,15 +187,21 @@ public class AdminService {
                 .build();
     }
 
-    public List<Restaurant> getAllRestaurants() {
+    public List<AdminRestaurantResponse> getAllRestaurants() {
 
-        return restaurantRepository.findAll();
+        return restaurantRepository.findAll()
+                .stream()
+                .map(this::mapToAdminRestaurantResponse)
+                .toList();
 
     }
 
-    public List<User> getAllUsers() {
+    public List<AdminUserResponse> getAllUsers() {
 
-        return userRepository.findAll();
+        return userRepository.findAll()
+                .stream()
+                .map(this::mapToAdminUserResponse)
+                .toList();
 
     }
 
@@ -199,6 +212,76 @@ public class AdminService {
                 .map(this::mapToAdminOrderResponse)
                 .toList();
 
+    }
+
+    private AdminUserResponse mapToAdminUserResponse(
+            User user) {
+
+        return AdminUserResponse.builder()
+
+                .id(user.getId())
+
+                .name(user.getName())
+
+                .email(user.getEmail())
+
+                .role(user.getRole())
+
+                .createdAt(user.getCreatedAt())
+
+                .build();
+    }
+
+    private AdminRestaurantResponse mapToAdminRestaurantResponse(
+            Restaurant restaurant) {
+
+        User owner = restaurant.getOwner();
+
+        return AdminRestaurantResponse.builder()
+
+                .id(restaurant.getId())
+
+                .name(restaurant.getName())
+
+                .description(restaurant.getDescription())
+
+                .address(restaurant.getAddress())
+
+                .phone(restaurant.getPhone())
+
+                .imageUrl(restaurant.getImageUrl())
+
+                .active(restaurant.isActive())
+
+                .status(restaurant.getStatus())
+
+                .ownerId(
+                        owner != null
+                                ? owner.getId()
+                                : null
+                )
+
+                .ownerName(
+                        owner != null
+                                ? owner.getName()
+                                : null
+                )
+
+                .ownerEmail(
+                        owner != null
+                                ? owner.getEmail()
+                                : null
+                )
+
+                .createdAt(
+                        restaurant.getCreatedAt()
+                )
+
+                .updatedAt(
+                        restaurant.getUpdatedAt()
+                )
+
+                .build();
     }
 
     private AdminOrderResponse mapToAdminOrderResponse(
